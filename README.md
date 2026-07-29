@@ -17,8 +17,11 @@ Négy nyelv, a jobb felső sarokban váltható: **HU · RO · EN · DE**
 - **34 tea-kártya** – koppintásra megfordul; hátul *Elkészítés* és *Klinikai eredmény*
   (hagyományos használatú növényeknél *Hagyományos használat*).
 - **Vizsgálat-linkek a leírás után** – minden felugró ablakban, minden nyelven ott van a
-  tudományos háttér: konkrét PubMed-hivatkozások (vizsgálat típusa, éve, folyóirata), plusz
-  egy PubMed-keresés link, amellyel a növény teljes szakirodalma megnyitható.
+  tudományos háttér: 68 konkrét hivatkozás (vizsgálat típusa, éve, folyóirata), mindegyiknél
+  **PubMed + DOI + OpenAlex** link, plusz egy PubMed- és OpenAlex-keresés, amellyel a növény
+  teljes szakirodalma megnyitható.
+- **A hivatkozások ellenőrizve** – mind a 67 egyedi PMID valódi, a rögzített címek egyeznek a
+  PubMed-ben szereplő címekkel, és visszavont közlemény nincs köztük.
 - **Szűrés cél szerint** – alvás, emésztés, megfázás, vérnyomás, fájdalom, hangulat,
   nő-egészség, immunitás, vércukor.
 - **Keresés** az oldalsávban, tea-név szerint.

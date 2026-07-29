@@ -131,7 +131,7 @@ for (const vp of VIEWPORTS.filter(v => !ONLY || v.name === ONLY)) {
     if (modal.scrollable && !modal.canReachBottom) fail(`${tag}: a modal alja nem érhető el görgetéssel`);
     if (!modal.hasStudies) fail(`${tag}: hiányzik a vizsgálat-link blokk`);
     if (!modal.links.length) fail(`${tag}: nincs PubMed link a modalban`);
-    if (modal.links.some(h => !/^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/(\d+\/|\?term=.+)$/.test(h || ''))) {
+    if (modal.links.some(h => !/^https:\/\/(pubmed\.ncbi\.nlm\.nih\.gov\/(\d+\/|\?term=.+)|doi\.org\/10\..+|api\.openalex\.org\/works.+)$/.test(h || ''))) {
       fail(`${tag}: hibás link formátum -> ${modal.links.join(',')}`);
     }
     if (vp.name === 'mobile-375') {
@@ -260,9 +260,11 @@ for (const vp of VIEWPORTS.filter(v => !ONLY || v.name === ONLY)) {
           const as = [...b.querySelectorAll('.st-link')];
           return {
             n: as.length,
-            bad: as.map(a => a.getAttribute('href')).filter(h => !/^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/(\d+\/|\?term=.+)$/.test(h || '')),
+            bad: as.map(a => a.getAttribute('href')).filter(h => !/^https:\/\/(pubmed\.ncbi\.nlm\.nih\.gov\/(\d+\/|\?term=.+)|doi\.org\/10\..+|api\.openalex\.org\/works.+)$/.test(h || '')),
             desc: (b.querySelector('p') || {}).textContent?.trim().length || 0,
             empty: [...b.querySelectorAll('.st-lbl')].filter(e => !e.textContent.trim()).length,
+            pubmed: [...b.querySelectorAll('.st-link')].filter(a => /pubmed/.test(a.href)).length,
+            openalex: [...b.querySelectorAll('.st-link')].filter(a => /openalex/.test(a.href)).length,
             afterDesc: !!b.querySelector('p ~ .studies, .warn ~ .studies'),
           };
         });
@@ -271,6 +273,8 @@ for (const vp of VIEWPORTS.filter(v => !ONLY || v.name === ONLY)) {
         if (r.desc < 60) fail(`${tag}: tea ${i} – hiányzó/rövid leírás (${r.desc})`);
         if (r.empty) fail(`${tag}: tea ${i} – üres link-felirat`);
         if (!r.afterDesc) fail(`${tag}: tea ${i} – a link nem a leírás UTÁN van`);
+        if (!r.pubmed) fail(`${tag}: tea ${i} – nincs PubMed link`);
+        if (!r.openalex) fail(`${tag}: tea ${i} – nincs OpenAlex link`);
         await page.click('#closeBtn');
         await page.waitForTimeout(60);
         await page.evaluate(n => document.querySelector(`.card[data-i="${n}"]`)?.classList.remove('flipped'), i);
