@@ -16,13 +16,14 @@ const VIEWPORTS = [
   { name: 'desktop-1280', width: 1280, height: 900, mobile: false },
 ];
 
+const ONLY = process.env.ONLY_VP;
 const problems = [];
 const notes = [];
 function fail(m) { problems.push(m); }
 
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium/chrome-linux/chrome' }).catch(() => chromium.launch());
 
-for (const vp of VIEWPORTS) {
+for (const vp of VIEWPORTS.filter(v => !ONLY || v.name === ONLY)) {
   const ctx = await browser.newContext({
     viewport: { width: vp.width, height: vp.height },
     deviceScaleFactor: 2,
@@ -179,7 +180,11 @@ for (const vp of VIEWPORTS) {
     await page.evaluate(() => document.body.classList.add('menu-closed'));
     await page.waitForTimeout(120);
     await page.click('#menuToggle');
-    await page.waitForTimeout(420);
+    // a csúszó animáció végét várjuk meg, ne fix időt
+    await page.waitForFunction(() => {
+      const r = document.getElementById('sidebar').getBoundingClientRect();
+      return !document.body.classList.contains('menu-closed') && r.left > -1 && r.width > 100;
+    }, null, { timeout: 5000 }).catch(() => fail(`${tag}: az oldalsáv nem nyílt ki 5 mp alatt`));
     const menuState = await page.evaluate(() => {
       const s = document.getElementById('sidebar');
       const r = s.getBoundingClientRect();
@@ -200,14 +205,15 @@ for (const vp of VIEWPORTS) {
     // menü bezárása
     if (vp.width <= 900) {
       await page.click('#backdrop', { force: true });
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(450);
       const closedByBackdrop = await page.evaluate(() => document.body.classList.contains('menu-closed'));
       if (!closedByBackdrop) fail(`${tag}: a háttérre koppintás nem zárja be a menüt`);
       await page.click('#menuToggle');
-      await page.waitForTimeout(400);
+      await page.waitForFunction(() => !document.body.classList.contains('menu-closed') &&
+        document.getElementById('sidebar').getBoundingClientRect().left > -1, null, { timeout: 5000 });
     }
     await page.click('#collapseBtn');
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(450);
     const closedByX = await page.evaluate(() => document.body.classList.contains('menu-closed'));
     if (!closedByX) fail(`${tag}: az × gomb nem zárja be a menüt`);
 
