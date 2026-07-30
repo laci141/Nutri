@@ -53,6 +53,23 @@ Dark, colorful gradient background + **glass-panel (liquid glass) effect** on ev
 with a smaller blur on mobile (11px) for speed and readability, and 15px on desktop.
 `-webkit-backdrop-filter` is set everywhere for Safari.
 
+### Motion / animation
+
+All animations are built from one shared set of easing and timing variables, so movement
+feels consistent and natural everywhere:
+
+- **card flip** — the card lifts slightly and its shadow deepens, as if picked up, then
+  overshoots by a hair and settles;
+- **entrance** — cards, the header and the source entries float up one after another
+  (staggered delays) instead of flashing in all at once;
+- **sidebar and modal** — opening decelerates gently, closing is shorter and accelerating
+  (things really do leave faster than they arrive);
+- **tap feedback** — every button, chip, menu item and link contracts a little when pressed;
+  on desktop cards lift on hover;
+- **background** — the colorful gradient drifts very slowly (54 s) so the page isn't static;
+- **`prefers-reduced-motion`** — with reduced motion enabled, all animation is skipped
+  (the card flips instantly and nothing is left invisible).
+
 ## Important
 
 This is informational, a scientific overview — **not personalized medical advice**.

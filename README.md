@@ -52,6 +52,23 @@ Sötét, színes gradiens háttér + **glass-panel (liquid glass) effekt** minde
 mobilon kisebb blurral (11px) a gyorsaság és olvashatóság érdekében,
 desktopon 15px-tel. `-webkit-backdrop-filter` mindenhol beállítva a Safari miatt.
 
+### Mozgás / animációk
+
+Az animációk egyetlen közös készletből (easing- és időzítés-változókból) épülnek, hogy a
+mozgás mindenhol egységes és természetes legyen:
+
+- **kártyafordítás** – a kártya közben kicsit megemelkedik és az árnyéka mélyül, mintha
+  kézbe vennénk, a végén pedig alig érezhetően túllendül és visszaül;
+- **belépés** – a kártyák, a fejléc és a forrás-tételek egymás után, alulról úsznak be
+  (lépcsőzetes késleltetéssel), nem egyszerre villannak fel;
+- **oldalsáv és felugró ablak** – a nyitás lágyan fékez, a becsukás rövidebb és gyorsuló
+  (a valóságban is hamarabb tűnik el valami, mint ahogy megjelenik);
+- **koppintás-visszajelzés** – minden gomb, chip, menüpont és link picit összehúzódik
+  nyomásra, desktopon a kártya emelkedik hoverre;
+- **háttér** – a színes gradiens nagyon lassan (54 s) sodródik, hogy ne legyen halott a kép;
+- **`prefers-reduced-motion`** – ha a rendszerben be van kapcsolva a mozgáscsökkentés,
+  minden animáció kimarad (a kártya azonnal fordul, semmi nem marad láthatatlanul).
+
 ## Fontos
 
 Tájékoztató, tudományos áttekintés – **nem személyre szabott orvosi tanács**.

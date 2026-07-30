@@ -21,7 +21,17 @@ const problems = [];
 const notes = [];
 function fail(m) { problems.push(m); }
 
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium/chrome-linux/chrome' }).catch(() => chromium.launch());
+// az előtelepített Chromium helye környezettől függ – az első létező bináris nyer
+const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH,
+  '/opt/pw-browsers/chromium',
+  '/opt/pw-browsers/chromium/chrome-linux/chrome',
+  '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+].filter(Boolean);
+const exe = CHROME_CANDIDATES.find(p => { try { return fs.statSync(p).isFile(); } catch { return false; } });
+const browser = exe
+  ? await chromium.launch({ executablePath: exe }).catch(() => chromium.launch())
+  : await chromium.launch();
 
 for (const vp of VIEWPORTS.filter(v => !ONLY || v.name === ONLY)) {
   const ctx = await browser.newContext({
@@ -204,7 +214,17 @@ for (const vp of VIEWPORTS.filter(v => !ONLY || v.name === ONLY)) {
     }
     // menü bezárása
     if (vp.width <= 900) {
-      await page.click('#backdrop', { force: true });
+      // a háttérre KOPPINTÁS: az oldalsáv a bal oldalt takarja, ezért a jobb szélen kell ütni,
+      // különben a kattintás az oldalsáv egyik menüpontjára esik (és nem a backdropot teszteljük)
+      const spot = await page.evaluate(() => {
+        const sb = document.getElementById('sidebar').getBoundingClientRect();
+        const x = Math.round((sb.right + window.innerWidth) / 2);
+        const y = Math.round(window.innerHeight / 2);
+        const el = document.elementFromPoint(x, y);
+        return { x, y, id: el ? el.id : null };
+      });
+      if (spot.id !== 'backdrop') fail(`${tag}: a backdrop nem érhető el koppintással (${spot.x},${spot.y} -> ${spot.id})`);
+      await page.mouse.click(spot.x, spot.y);
       await page.waitForTimeout(450);
       const closedByBackdrop = await page.evaluate(() => document.body.classList.contains('menu-closed'));
       if (!closedByBackdrop) fail(`${tag}: a háttérre koppintás nem zárja be a menüt`);
